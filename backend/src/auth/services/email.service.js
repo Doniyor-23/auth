@@ -43,8 +43,9 @@ export function verificationTemplate({ code, minutes, appName = 'Your App' }) {
 function mapResendError(error) {
   const name = error?.name ?? 'unknown';
   const status = error?.statusCode ?? null;
-  // Log only classification — never error.message (may contain the address) or the key.
-  console.error(`[auth] Resend error: name=${name} status=${status}`);
+  // Log classification + message for debugging (message may say "sandbox sender" etc.)
+  // Never log the API key itself.
+  console.error(`[auth] Resend error: name=${name} status=${status} message=${error?.message ?? 'none'}`);
 
   if (name === 'rate_limit_exceeded' || status === 429) {
     return new AppError(503, 'EMAIL_PROVIDER_BUSY', 'Our email service is busy. Please try again in a minute.');
@@ -67,17 +68,20 @@ export async function sendVerificationEmail({ to, code, minutes }) {
   const { html, text } = verificationTemplate({ code, minutes });
   let result;
   try {
-    result = await resend().emails.send({
+    const payload = {
       from: env.EMAIL_FROM,
       to: [to],
       subject: 'Your verification code',
       html,
       text,
-    });
+    };
+    console.log(`[auth] Sending verification email: from=${payload.from} to=${to}`);
+    result = await resend().emails.send(payload);
   } catch (err) {
     // Network/SDK exception
-    console.error('[auth] Resend request failed:', err?.name);
+    console.error('[auth] Resend request failed:', err?.name, err?.message);
     throw new AppError(502, 'EMAIL_SEND_FAILED', 'We could not reach our email service. Please try again.');
   }
   if (result.error) throw mapResendError(result.error);
+  console.log(`[auth] Verification email sent successfully: id=${result.data?.id}`);
 }

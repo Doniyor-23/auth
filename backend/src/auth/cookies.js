@@ -5,8 +5,8 @@ export const REFRESH_COOKIE = 'rt';
 // Scoped to /api/auth so the cookie is never sent to any other endpoint.
 const base = () => ({
   httpOnly: true,
-  secure: env.isProd || env.COOKIE_SAMESITE === 'none',
-  sameSite: env.COOKIE_SAMESITE,
+  secure: env.isProd || env.cookieSameSite === 'none',
+  sameSite: env.cookieSameSite,
   path: '/api/auth',
 });
 

@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# React SPA: barcha route'larni index.html ga yo'naltirish
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

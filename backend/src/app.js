@@ -4,7 +4,8 @@ import { applySecurity, mountAuth, corsMiddleware, authenticate, authorize } fro
 const app = express();
 
 applySecurity(app);          // helmet va boshqa xavfsizlik sozlamalari
-app.use(corsMiddleware);     // faqat frontend (CLIENT_URL) ga ruxsat, cookie bilan
+app.use(corsMiddleware);     // faqat ruxsat etilgan frontend domenlariga ruxsat, cookie bilan
+app.options('*', corsMiddleware); // barcha OPTIONS preflight so'rovlarini handle qilish
 mountAuth(app);              // /api/auth/*  (register, login, refresh, logout ...)
 
 app.use(express.json());
